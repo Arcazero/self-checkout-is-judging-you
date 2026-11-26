@@ -15,7 +15,26 @@ LINE = (
 )
 
 
+def validate_line(line: str) -> None:
+    """Enforce the competition gate on the entry line before writing it.
+
+    The line must be valid UTF-8 text of 1-200 characters and must not be
+    only whitespace. Anything else is a broken entry, not a joke.
+    """
+    try:
+        line.encode("utf-8")
+    except UnicodeEncodeError as exc:
+        raise SystemExit(f"entry line is not valid UTF-8 text: {exc}")
+    if not 1 <= len(line) <= 200:
+        raise SystemExit(
+            f"entry line must be 1-200 characters, got {len(line)}"
+        )
+    if not line.strip():
+        raise SystemExit("entry line must not be only whitespace")
+
+
 def main() -> None:
+    validate_line(LINE)
     output_dir = os.environ.get("OUTPUT_DIR", "/output")
     os.makedirs(output_dir, exist_ok=True)
     path = os.path.join(output_dir, "entry.txt")
